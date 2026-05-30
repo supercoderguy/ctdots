@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CTWM
+Comment=Claude's Tab Window Manager, a lightweight window manager for X
+Exec=ctwm-session
+Icon=ctwm
+Terminal=false
+StartupNotify=false
+Categories=Application;

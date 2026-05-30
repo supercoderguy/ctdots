@@ -1,0 +1,262 @@
+; ─── polls ────────────────────────────────────────────────────────────────────
+
+(defpoll workspaces
+  :interval "0.5s"
+  "~/.config/eww/scripts/workspaces.sh")
+
+(defpoll active_window
+  :interval "0.5s"
+  "xdotool getactivewindow getwindowname 2>/dev/null | cut -c1-40 || echo 'desktop'")
+
+(defpoll music_title
+  :interval "2s"
+  "playerctl metadata title 2>/dev/null || echo 'Nothing playing'")
+
+(defpoll music_artist
+  :interval "2s"
+  "playerctl metadata artist 2>/dev/null || echo ''")
+
+(defpoll music_status
+  :interval "2s"
+  "playerctl status 2>/dev/null || echo 'Stopped'")
+
+(defpoll music_cover
+  :interval "2s"
+  "~/.config/eww/scripts/cover.sh")
+
+(defpoll network_ssid
+  :interval "3s"
+  "iwgetid -r 2>/dev/null || echo 'offline'")
+
+(defpoll network_connected
+  :interval "3s"
+  "iwgetid -r &>/dev/null && echo 'yes' || echo 'no'")
+
+(defpoll volume_level
+  :interval "1s"
+  "pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d '%'")
+
+(defpoll volume_muted
+  :interval "1s"
+  "pactl get-sink-mute @DEFAULT_SINK@ | grep -o 'yes\\|no'")
+
+(defpoll battery_percent
+  :interval "10s"
+  "cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo '?'")
+
+(defpoll battery_status
+  :interval "10s"
+  "cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo 'Unknown'")
+
+(defpoll battery_time
+  :interval "30s"
+  "upower -i $(upower -e | grep BAT) 2>/dev/null | grep 'time to' | awk '{print $4, $5}' | head -1 || echo ''")
+
+(defpoll kernel_ver
+  :interval "3600s"
+  "uname -r")
+
+(defpoll cal_text
+  :interval "60s"
+  "cal")
+
+(defpoll clock_time
+  :interval "1s"
+  "date '+%H:%M:%S'")
+
+(defpoll clock_date
+  :interval "60s"
+  "date '+%a %d %b'")
+
+; ─── bar widgets ──────────────────────────────────────────────────────────────
+
+(defwidget workspaces-widget []
+  (literal :content workspaces))
+
+(defwidget window-title []
+  (box :class "window-title" :space-evenly false :spacing 6
+    (label :class "window-icon" :text "󰖯")
+    (label :class "window-label"
+           :text active_window
+           :limit-width 35
+           :show-truncated true)))
+
+(defwidget media-widget []
+  (box :class "media-bar" :space-evenly false :spacing 8
+    (button :class "media-cover-btn"
+            :onclick "~/.config/eww/scripts/toggle.sh music"
+      (box :class "media-cover"
+        (label :class "media-cover-icon" :text {music_status == "Playing" ? "󰎈" : "󰎊"})))
+    (box :orientation "v" :space-evenly false :spacing 0
+      (button :class "media-title-btn"
+              :onclick "~/.config/eww/scripts/toggle.sh music"
+        (label :class "media-title"
+               :text music_title
+               :limit-width 28
+               :show-truncated true))
+      (label :class "media-artist"
+             :text music_artist
+             :limit-width 28
+             :show-truncated true))
+    (box :class "media-controls" :space-evenly false :spacing 2
+      (button :class "media-btn" :onclick "playerctl previous" (label :text "󰒮"))
+      (button :class "media-btn" :onclick "playerctl play-pause"
+        (label :text {music_status == "Playing" ? "󰏤" : "󰐊"}))
+      (button :class "media-btn" :onclick "playerctl next" (label :text "󰒭")))))
+
+(defwidget network-widget []
+  (button :class "bar-pill"
+          :onclick "~/.config/eww/scripts/toggle.sh network"
+    (box :space-evenly false :spacing 6
+      (label :class {network_connected == "yes" ? "pill-icon net-up" : "pill-icon net-down"}
+             :text {network_connected == "yes" ? "󰤨" : "󰤭"})
+      (label :class "pill-label"
+             :text {network_connected == "yes" ? network_ssid : "offline"}))))
+
+(defwidget volume-widget []
+  (button :class "bar-pill"
+          :onclick "~/.config/eww/scripts/toggle.sh volume"
+    (box :space-evenly false :spacing 6
+      (label :class "pill-icon"
+             :text {volume_muted == "yes" ? "󰝟" : volume_level < "30" ? "󰕿" : volume_level < "70" ? "󰖀" : "󰕾"})
+      (label :class "pill-label"
+             :text {volume_muted == "yes" ? "muted" : "${volume_level}%"}))))
+
+(defwidget battery-widget []
+  (button :class "bar-pill"
+          :onclick "~/.config/eww/scripts/toggle.sh battery"
+    (box :space-evenly false :spacing 6
+      (label :class {battery_status == "Charging" ? "pill-icon bat-charging" :
+                     battery_percent < "15" ? "pill-icon bat-low" : "pill-icon"}
+             :text {battery_status == "Charging" ? "󰂄" :
+                    battery_percent < "15" ? "󰂃" :
+                    battery_percent < "30" ? "󰁺" :
+                    battery_percent < "50" ? "󰁼" :
+                    battery_percent < "70" ? "󰁾" :
+                    battery_percent < "90" ? "󰂀" : "󰁹"})
+      (label :class "pill-label" :text "${battery_percent}%"))))
+
+(defwidget kernel-widget []
+  (box :class "kernel-pill" :space-evenly false :spacing 6
+    (label :class "kernel-icon" :text "󰌽")
+    (label :class "kernel-label" :text kernel_ver)))
+
+(defwidget clock-widget []
+  (button :class "bar-pill clock"
+          :onclick "~/.config/eww/scripts/toggle.sh calendar"
+    (box :space-evenly false :spacing 6
+      (label :class "pill-icon" :text "󰥔")
+      (box :orientation "v" :space-evenly false :spacing 0
+        (label :class "clock-time" :text clock_time)
+        (label :class "clock-date" :text clock_date)))))
+
+; ─── bar layout ───────────────────────────────────────────────────────────────
+
+(defwidget bar []
+  (centerbox :class "bar" :orientation "h"
+    (box :class "bar-left" :space-evenly false :spacing 8 :halign "start"
+      (workspaces-widget)
+      (window-title))
+    (box :class "bar-center" :halign "center"
+      (media-widget))
+    (box :class "bar-right" :space-evenly false :spacing 4 :halign "end"
+      (kernel-widget)
+      (network-widget)
+      (volume-widget)
+      (battery-widget)
+      (clock-widget))))
+
+; ─── popup widgets ────────────────────────────────────────────────────────────
+
+(defwidget music-popup-widget []
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 12
+    (label :class "popup-header" :text "Now Playing" :halign "start")
+    (box :space-evenly false :spacing 12
+      (label :class "music-popup-icon"
+             :text {music_status == "Playing" ? "󰎈" : "󰎊"})
+      (box :orientation "v" :space-evenly false :spacing 4
+        (label :class "music-popup-title" :text music_title :limit-width 24 :halign "start")
+        (label :class "music-popup-artist" :text music_artist :limit-width 24 :halign "start")))
+    (box :class "music-controls" :space-evenly true
+      (button :class "ctrl-btn" :onclick "playerctl previous" (label :text "󰒮"))
+      (button :class "ctrl-btn ctrl-main" :onclick "playerctl play-pause"
+        (label :text {music_status == "Playing" ? "󰏤" : "󰐊"}))
+      (button :class "ctrl-btn" :onclick "playerctl next" (label :text "󰒭")))))
+
+(defwidget volume-popup-widget []
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 14
+    (label :class "popup-header" :text "Volume" :halign "start")
+    (box :space-evenly false :spacing 12 :valign "center"
+      (label :class "vol-icon"
+             :text {volume_muted == "yes" ? "󰝟" : "󰕾"})
+      (label :class "vol-number" :text "${volume_level}%"))
+    (scale :class "vol-slider"
+           :min 0 :max 100
+           :value {volume_level}
+           :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
+    (button :class "mute-btn"
+            :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+      (label :text {volume_muted == "yes" ? "󰝟  Unmute" : "󰝟  Mute"}))))
+
+(defwidget calendar-popup-widget []
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 10
+    (label :class "popup-header"
+           :text {formattime(EWW_TIME, "%B %Y")}
+           :halign "start")
+    (label :class "calendar-text" :text cal_text)))
+
+(defwidget battery-popup-widget []
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 10
+    (label :class "popup-header" :text "Battery" :halign "start")
+    (box :space-evenly false :spacing 12 :valign "center"
+      (label :class {battery_status == "Charging" ? "bat-popup-icon charging" :
+                     battery_percent < "15" ? "bat-popup-icon low" : "bat-popup-icon"}
+             :text {battery_status == "Charging" ? "󰂄" :
+                    battery_percent < "15" ? "󰂃" :
+                    battery_percent < "30" ? "󰁺" :
+                    battery_percent < "50" ? "󰁼" :
+                    battery_percent < "70" ? "󰁾" :
+                    battery_percent < "90" ? "󰂀" : "󰁹"})
+      (label :class "bat-popup-percent" :text "${battery_percent}%"))
+    (label :class "bat-popup-status" :text battery_status :halign "start")
+    (label :class "bat-popup-time"
+           :text {battery_time == "" ? "Calculating..." : "󰁔  ${battery_time}"}
+           :halign "start")))
+
+; ─── windows ──────────────────────────────────────────────────────────────────
+
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0" :y "0" :width "100%" :height "32px" :anchor "bottom center")
+  :stacking "bottom"
+  :exclusive true
+  :focusable false
+  (bar))
+
+(defwindow music-popup
+  :monitor 0
+  :geometry (geometry :x "0" :y "36px" :width "280px" :anchor "bottom center")
+  :stacking "overlay"
+  :exclusive false
+  (music-popup-widget))
+
+(defwindow volume-popup
+  :monitor 0
+  :geometry (geometry :x "-72px" :y "36px" :width "220px" :anchor "bottom right")
+  :stacking "overlay"
+  :exclusive false
+  (volume-popup-widget))
+
+(defwindow calendar-popup
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "36px" :width "220px" :anchor "bottom right")
+  :stacking "overlay"
+  :exclusive false
+  (calendar-popup-widget))
+
+(defwindow battery-popup
+  :monitor 0
+  :geometry (geometry :x "-148px" :y "36px" :width "200px" :anchor "bottom right")
+  :stacking "overlay"
+  :exclusive false
+  (battery-popup-widget))

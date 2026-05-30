@@ -1,0 +1,315 @@
+// ── Catppuccin Mocha ─────────────────────────────────────────────────────────
+$bg:       #1e1e2e;
+$bg-alt:   #313244;
+$bg-hover: #45475a;
+$fg:       #cdd6f4;
+$fg-alt:   #6c7086;
+$blue:     #89b4fa;
+$mauve:    #cba6f7;
+$green:    #a6e3a1;
+$yellow:   #f9e2af;
+$red:      #f38ba8;
+$teal:     #94e2d5;
+$peach:    #fab387;
+
+// ── global ───────────────────────────────────────────────────────────────────
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  color: $fg;
+  outline: none;
+  border: none;
+}
+
+// ── bar window ───────────────────────────────────────────────────────────────
+.bar {
+  background-color: $bg;
+  border-top: 1px solid $bg-alt;
+}
+
+// ── workspaces ───────────────────────────────────────────────────────────────
+button.ws-btn {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  color: $fg-alt;
+  background-color: transparent;
+  border-radius: 6px;
+  padding: 2px 10px;
+  margin: 3px 2px;
+  transition: 150ms linear;
+
+  &:hover {
+    background-color: $bg-alt;
+    color: $fg;
+  }
+}
+
+button.ws-btn-active {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  color: $bg;
+  background-color: $blue;
+  border-radius: 6px;
+  padding: 2px 10px;
+  margin: 3px 2px;
+  font-weight: bold;
+}
+
+// ── window title ─────────────────────────────────────────────────────────────
+label.window-icon {
+  font-size: 14px;
+  color: $fg-alt;
+  margin-right: 4px;
+}
+
+label.window-label {
+  font-size: 12px;
+  color: $fg-alt;
+}
+
+// ── media center ─────────────────────────────────────────────────────────────
+box.media-bar {
+  padding: 0 12px;
+}
+
+button.media-cover-btn,
+button.media-title-btn {
+  all: unset;
+  background-color: transparent;
+}
+
+label.media-cover-icon {
+  font-size: 20px;
+  color: $mauve;
+  margin-right: 6px;
+}
+
+label.media-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: $fg;
+}
+
+label.media-artist {
+  font-size: 11px;
+  color: $fg-alt;
+}
+
+button.media-btn {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 15px;
+  color: $fg-alt;
+  background-color: transparent;
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin: 0 1px;
+  transition: 150ms linear;
+
+  &:hover {
+    color: $blue;
+    background-color: $bg-alt;
+  }
+}
+
+// ── right-side pills ─────────────────────────────────────────────────────────
+button.bar-pill {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  background-color: transparent;
+  border-radius: 6px;
+  padding: 3px 9px;
+  margin: 3px 1px;
+  transition: 150ms linear;
+
+  &:hover {
+    background-color: $bg-alt;
+  }
+}
+
+box.kernel-pill {
+  border-radius: 6px;
+  padding: 3px 9px;
+  margin: 3px 1px;
+}
+
+label.pill-icon {
+  font-size: 15px;
+  color: $blue;
+  margin-right: 5px;
+}
+
+label.pill-label {
+  font-size: 12px;
+  color: $fg;
+}
+
+label.net-up   { color: $green; }
+label.net-down { color: $red;   }
+
+label.bat-charging { color: $green;  }
+label.bat-low      { color: $red;    }
+
+label.kernel-icon  { font-size: 15px; color: $teal;   margin-right: 5px; }
+label.kernel-label { font-size: 11px; color: $fg-alt; }
+
+// ── clock ────────────────────────────────────────────────────────────────────
+label.clock-time {
+  font-size: 13px;
+  font-weight: bold;
+  color: $blue;
+}
+
+label.clock-date {
+  font-size: 10px;
+  color: $fg-alt;
+}
+
+// ── popups ───────────────────────────────────────────────────────────────────
+box.popup {
+  background-color: $bg;
+  border: 1px solid $bg-alt;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+label.popup-header {
+  font-size: 10px;
+  color: $fg-alt;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+// music popup
+label.music-popup-icon {
+  font-size: 38px;
+  color: $mauve;
+  min-width: 44px;
+  margin-right: 10px;
+}
+
+label.music-popup-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: $fg;
+}
+
+label.music-popup-artist {
+  font-size: 12px;
+  color: $fg-alt;
+}
+
+button.ctrl-btn {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 16px;
+  color: $fg;
+  background-color: $bg-alt;
+  border-radius: 6px;
+  padding: 6px 16px;
+  margin: 0 3px;
+  transition: 150ms linear;
+
+  &:hover {
+    background-color: $bg-hover;
+    color: $blue;
+  }
+}
+
+button.ctrl-main {
+  color: $bg;
+  background-color: $blue;
+
+  &:hover {
+    background-color: $mauve;
+    color: $bg;
+  }
+}
+
+// volume popup
+label.vol-icon {
+  font-size: 32px;
+  color: $blue;
+  margin-right: 10px;
+}
+
+label.vol-number {
+  font-size: 28px;
+  font-weight: bold;
+  color: $fg;
+}
+
+scale.vol-slider {
+  margin: 4px 0;
+
+  trough {
+    background-color: $bg-alt;
+    border-radius: 4px;
+    min-height: 6px;
+
+    highlight {
+      background-color: $blue;
+      border-radius: 4px;
+    }
+
+    slider {
+      background-color: $fg;
+      border-radius: 50%;
+      min-width: 14px;
+      min-height: 14px;
+    }
+  }
+}
+
+button.mute-btn {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  color: $fg-alt;
+  background-color: $bg-alt;
+  border-radius: 6px;
+  padding: 5px 12px;
+  margin-top: 4px;
+  transition: 150ms linear;
+
+  &:hover {
+    background-color: $bg-hover;
+    color: $red;
+  }
+}
+
+// calendar popup
+label.calendar-text {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  color: $fg;
+}
+
+// battery popup
+label.bat-popup-icon {
+  font-size: 36px;
+  color: $green;
+  min-width: 44px;
+  margin-right: 10px;
+
+  &.charging { color: $green; }
+  &.low      { color: $red;   }
+}
+
+label.bat-popup-percent {
+  font-size: 28px;
+  font-weight: bold;
+  color: $fg;
+}
+
+label.bat-popup-status {
+  font-size: 12px;
+  color: $fg-alt;
+}
+
+label.bat-popup-time {
+  font-size: 12px;
+  color: $yellow;
+}

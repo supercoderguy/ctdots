@@ -1,0 +1,10 @@
+#!/bin/bash
+export XDG_SESSION_TYPE=x11
+export GDK_BACKEND=x11
+export QT_QPA_PLATFORM=x11
+unset WAYLAND_DISPLAY
+nitrogen --restore &
+eww daemon &
+~/.config/eww/start.sh &
+picom --config ~/.config/picom.conf &
+exec ctwm

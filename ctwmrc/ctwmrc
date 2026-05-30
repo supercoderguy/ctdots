@@ -1,0 +1,249 @@
+# BEGIN ctwmrc
+# CTWM - "Slate" / Carl Svensson / www.datagubbe.se 
+
+# Misc flags
+DontShowWelcomeWindow
+NoGrabServer
+RestartPreviousState
+# DecorateTransients  # disabled — using NoTitle globally
+DontMoveOff
+
+RandomPlacement
+NoOpaqueResize
+IconifyByUnmapping
+FramePadding 1
+MoveDelta 5
+NoSortIconManager
+AutoFocusToTransients
+
+# Fonts
+TitleFont       "-*-helvetica-bold-r-normal-*-12-*-*-*-*-*-iso10646-1"
+ResizeFont      "-*-helvetica-bold-r-normal-*-24-*-*-*-*-*-iso10646-1"
+MenuFont        "-*-helvetica-bold-r-normal-*-12-*-*-*-*-*-iso10646-1"
+IconFont        "-*-helvetica-bold-r-normal-*-12-*-*-*-*-*-iso10646-1"
+IconManagerFont "-*-helvetica-bold-r-normal-*-12-*-*-*-*-*-iso10646-1"
+
+# Custom colours
+Color {
+  TitleBackground       "#506070"
+  TitleForeground       "Gainsboro"
+  BorderColor           "#709090"
+  BorderTileBackground  "#223333"
+  BorderTileForeground  "#223344"
+
+  MenuTitleBackground   "SlateGray"
+  MenuTitleForeground   "Gainsboro"
+  MenuBackground        "Gray"
+  MenuForeground        "Black"
+  MenuShadowColor       "#113344"
+
+  IconManagerBackground "SlateGray"
+  IconManagerForeground "Black"
+  IconManagerHighlight  "#9EBEAE"
+}
+
+# Set custom cursors
+Cursors {
+  IconMgr "hand1"
+}
+
+# Custom Pixmaps
+Pixmaps {
+  TitleHighlight ".config/twmtitle2.xbm"
+}
+
+# Icon manager configuration
+#ShowIconManager
+IconManagerGeometry "119-0+154"
+IconManagerDontShow {
+  "gkrellm"
+  "xclock"
+  "xload"
+  "sysinf2"
+}
+
+# Hide all titlebars globally
+NoTitle
+
+# Custom functions
+Function "move-and-raise" {
+  f.raise
+  f.move
+}
+Function "deiconify-and-raise" {
+  f.deiconify
+  f.raise
+}
+Function "next-and-raise" {
+  f.downiconmgr
+  f.raise
+}
+Function "init" {
+  f.exec "nitrogen --restore &"
+  f.exec "~/.config/eww/start.sh &"
+}
+
+# Mouse bindings
+Button3 = : root : f.menu "defops"
+Button1 = : root : f.menu "apps"
+
+Button1 = : title : f.function "move-and-raise"
+Button2 = : title : f.iconify
+Button3 = : title : f.raiselower
+Button2 = : frame : f.resize
+Button3 = : frame : f.raiselower
+
+Button1 = : iconmgr : f.function "deiconify-and-raise"
+Button2 = : iconmgr : f.lower
+Button3 = : iconmgr : f.iconify
+
+# Keyboard Bindings
+"F1"  = m4 : all : f.fullzoom
+"F2"  = m4 : all : f.zoom
+"Tab" = m  : all : f.function "next-and-raise"
+
+# Window management — Super key
+"c"      = m4 : all : f.delete
+"q"      = m4 : all : f.destroy
+"Return" = m4 : all : f.exec "uxterm &"
+"space"  = m4 : all : f.exec "rofi -show drun &"
+"w"      = m4 : all : f.exec "rofi -show window &"
+"f"      = m4 : all : f.fullzoom
+"h"      = m4 : all : f.leftzoom
+"l"      = m4 : all : f.rightzoom
+"k"      = m4 : all : f.topzoom
+"j"      = m4 : all : f.bottomzoom
+"n"      = m4 : all : f.iconify
+"r"      = m4 : all : f.raise
+"F5"     = m4 : all : f.exec "eww kill && ~/.config/eww/start.sh &"
+
+# Meta key + mouse actions, useful for title-less windows
+Button1 = m4 : window : f.forcemove
+Button3 = m4 : window : f.raiselower
+Button2 = m4 : window : f.resize
+
+# Turn off default iconify and resize button
+NoDefaults
+# Custom Titlebuttons
+#   Bitmaps are stored in /usr/include/X11/bitmaps
+#   Built-in options:
+#   :dot, :xlogo, :iconify, :resize, :question, :delete, :menu
+LeftTitleButton  "close.xbm"    = f.menu "winmops"
+RightTitleButton "minimize.xbm" = f.iconify
+RightTitleButton "vertmax.xbm"  = f.zoom
+RightTitleButton "resiz2.xbm"   = f.resize
+
+
+# Small menu for window "close" button
+menu "winmops"
+{
+  "Iconify" f.iconify
+  "Delete"  f.delete
+}
+
+# System menu (Right click in root)
+menu "defops"
+{
+  "System"     f.title
+  "Resize"     f.resize
+  "Move"       f.move
+  ""           f.nop
+  "Kill"       f.destroy
+  "Delete"     f.delete
+  ""           f.nop
+  "SysLog"     f.exec "xterm -fn 7x14 -geometry 130x40 -cr blue -bg white -fg darkslategray -title syslog -e tail -f /var/log/syslog &"
+  "SysTemp"    f.exec "psensor &"
+  ""           f.nop
+  "Sleep"      f.menu "asksleep"
+  "Lock"       f.exec "dm-tool lock &"
+  ""           f.nop
+  "Restart"    f.restart
+  "Exit"       f.menu "askexit"
+}
+
+# System submenu: Confirm sleep mode
+menu "asksleep"
+{
+  "Sleep?" f.title
+  "No"     f.nop
+  "Yes"    f.exec "systemctl suspend"
+}
+
+# System submenu: Confirm exit
+menu "askexit"
+{
+  "Exit?" f.title
+  "No"    f.nop
+  "Yes"   f.quit
+}
+
+# Workspace Menu (Left click in root)
+menu "apps"
+{
+  "Workspace"     f.title
+  "UXTerm"        f.exec "uxterm &"
+  "More Apps"     f.exec "rofi -show drun &"
+  "Restart Bar"   f.exec "eww kill && ~/.config/eww/start.sh &"
+  "Windows"       f.exec "rofi -show window &"
+  ""              f.nop
+  "Firefox"       f.exec "firefox &"
+  "Links2"        f.exec "links2 -g &"
+  "Sylpheed"      f.exec "sylpheed &"
+  "TubeShell"     f.exec "xterm -fn 7x14 -title tube -e tubeshell &"
+  "Grafx2"        f.exec "grafx2&" 
+  "Slack-Term"    f.exec "xterm -fn 7x14 -geometry 177x58 -title slack-term -e slack-term &"
+  "WordGrinder"   f.exec "xterm -title wordgrinder -geometry 80x36 -fn 10x20 -bg gainsboro -fg slategray -e 'cd $HOME/docs; wordgrinder' &"
+  "Economy"       f.exec "xterm -geometry 80x36 -title Economy -fn -*-fixed-medium-*-*-*-24-*-*-*-*-*-*-1 -e sc -n ~/docs/ekonomi &"
+  "File Manager"  f.exec "pcmanfm &"
+  ""              f.nop
+  "Volume Mixer"  f.exec "xterm -e alsamixer --device pulse &"
+  "Audio Panel"   f.exec "pavucontrol &"
+  "HTop"          f.exec "xterm -e htop &"
+  ""              f.nop
+  "Graphics"      f.menu "gfx" 
+  "Audio"         f.menu "audio"
+  "Applications"  f.menu "miscapps"
+}
+
+# Workspace submenu: Graphics
+menu "gfx"
+{
+  "Grafx2"    f.exec "grafx2&"
+  "mtPaint"   f.exec "mtpaint&"
+  "Pixcen"    f.exec "wine64-stable ~/winapps/Pixcen.exe &"
+  "SpritePad" f.exec "wine64-stable ~/winapps/Spritepad/SpritePad.exe &"
+}
+
+# Workspace submenu: Misc apps
+menu "miscapps"
+{
+   "Firefox"     f.exec "firefox &"
+   "Falkon"      f.exec "falkon &"
+   "LeafPad"     f.exec "leafpad &"
+   "Geany"       f.exec "geany &"
+   "XPDF"        f.exec "xpdf &"
+   "Evince"      f.exec "evince &"
+   "FocusWriter" f.exec "focuswriter &"
+   "Abiword"     f.exec "abiword &"
+   "Calculator"  f.exec "xcalc &"
+   "Economy"     f.exec "xterm -geometry 80x36 -title Economy -fn -*-fixed-medium-*-*-*-24-*-*-*-*-*-*-1 -e sc -n ~/docs/ekonomi &"
+   "Calendar"    f.exec "orage &"
+   "GNumeric"    f.exec "gnumeric &"
+   "XMag"        f.exec "xmag -source 150x150 &"
+   "XFontSel"    f.exec "xfontsel &"
+   "Dillo"       f.exec "dillo &"
+}
+
+# Workspace submenu: Audio apps
+menu "audio"
+{
+   "Audacious"    f.exec "audacious &"
+   "VLC"          f.exec "vlc &"
+   "Gnome-MPV"    f.exec "gnome-mpv &"
+   "MilkyTracker" f.exec "milkytracker -nosplash &"
+   "MikMod"       f.exec "xterm -title MikMod -e mikmod &"
+}
+
+# Autostart programs
+StartFunction "init"
+# END twmrc
